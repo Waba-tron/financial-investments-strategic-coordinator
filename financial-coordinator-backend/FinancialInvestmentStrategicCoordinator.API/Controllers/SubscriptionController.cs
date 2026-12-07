@@ -18,9 +18,9 @@ public class SubscriptionController : ControllerBase
     public SubscriptionController(IMediator mediator) => _mediator = mediator;
 
     [HttpGet]
-    public async Task<ActionResult<SubscriptionResponse>> GetSubscriptionStatus(CancellationToken ct)
+    public async Task<ActionResult<SubscriptionResponse>> GetSubscriptionStatus(CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(new GetSubscriptionStatusQuery(), ct);
+        var result = await _mediator.Send(new GetSubscriptionStatusQuery(), cancellationToken);
         return Ok(result);
     }
 

@@ -15,16 +15,16 @@ public class AuthController : ControllerBase
     public AuthController(IMediator mediator) => _mediator = mediator;
 
     [HttpPost("register")]
-    public async Task<ActionResult<AuthResponse>> Register(RegisterCommand command, CancellationToken cancellationToken)
+    public async Task<ActionResult<AuthResponse>> Register(RegisterCommand registerCommand, CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(command, cancellationToken);
+        var result = await _mediator.Send(registerCommand, cancellationToken);
         return Ok(result);
     }
 
     [HttpPost("login")]
-    public async Task<ActionResult<AuthResponse>> Login(LoginCommand command, CancellationToken cancellationToken)
+    public async Task<ActionResult<AuthResponse>> Login(LoginCommand loginCommand, CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(command, cancellationToken);
+        var result = await _mediator.Send(loginCommand, cancellationToken);
         return Ok(result);
     }
 }
