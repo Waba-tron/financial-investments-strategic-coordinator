@@ -28,35 +28,88 @@ financial-coordinator-frontend/   # Next.js app (runs on http://localhost:3000)
 
 ## 1. Backend setup
 
+### Create `appsettings.Development.json`
+
+This file is **not in the repo** — it is gitignored because it holds your own secrets, so
+you must create it yourself. Add it next to `appsettings.json`:
+
+```
+financial-coordinator-backend/FinancialInvestmentStrategicCoordinator.API/appsettings.Development.json
+```
+
+Start from this template and fill in your own values:
+
+```json
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Information"
+    }
+  },
+  "Stripe": {
+    "SecretKey": "sk_test_…",
+    "WebhookSecret": "whsec_…",
+    "ProPriceId": "price_…"
+  }
+}
+```
+
+Values here are layered **on top of** `appsettings.json`, so you only need to list the keys
+you want to override. The file is loaded automatically because the `dev` launch profile sets
+`ASPNETCORE_ENVIRONMENT=Development`.
+
+Where to get each key:
+
+| Key | Where from | Needed for |
+|---|---|---|
+| `Stripe:SecretKey` | Stripe Dashboard → Developers → API keys | Subscriptions |
+| `Stripe:ProPriceId` | a recurring price on a Stripe product | Subscriptions |
+| `Stripe:WebhookSecret` | printed by `stripe listen` (see §3) | Subscriptions |
+
+> **Prefer not to keep secrets in a file?** [user-secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets)
+> works identically and stores them outside the repo entirely:
+> ```bash
+> cd FinancialInvestmentStrategicCoordinator.API
+> dotnet user-secrets set "Stripe:SecretKey" "sk_test_…"
+> ```
+
+**Never put real keys in `appsettings.json`** — it *is* committed. It ships with
+`CHANGE_ME` placeholders for exactly this reason.
+
+### Chat bot (optional)
+
+The Claude-backed chat reads its key from an **environment variable only** (not from any
+appsettings file):
+
+```bash
+export ANTHROPIC_API_KEY="sk-ant-…"
+```
+
+Without it the app falls back to an offline stub assistant, so everything still runs with
+no key and no cost.
+
+### Run it
+
 ```bash
 cd financial-coordinator-backend
 dotnet restore
 dotnet run --project FinancialInvestmentStrategicCoordinator.API
 ```
 
-The API starts on **http://localhost:5041** (Swagger UI at `/swagger`).
+The API starts on **http://localhost:5041** (Swagger UI at `/swagger`). Check the startup
+log line `Hosting environment: Development` to confirm your config file was picked up.
 
 - The SQLite database is **created automatically on startup**. In Development it is
   **dropped and re-seeded on every run**, so data does not persist between restarts.
-- Two users are seeded on startup:
+- A user is seeded on startup:
 
   | Role | Email | Password |
   |---|---|---|
   | Customer | `customer@fisco.local` | `Password123` |
 
-### Stripe config (only needed for subscription features)
-
-`appsettings.json` ships with `CHANGE_ME` placeholders. **Don't put real keys in that
-file** — use [user-secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets):
-
-```bash
-cd FinancialInvestmentStrategicCoordinator.API
-dotnet user-secrets set "Stripe:SecretKey"     "sk_test_…"   # Dashboard → Developers → API keys
-dotnet user-secrets set "Stripe:ProPriceId"    "price_…"     # a recurring price on a product
-dotnet user-secrets set "Stripe:WebhookSecret" "whsec_…"     # from `stripe listen` (below)
-```
-
-The rest of the app (auth, chat, conversations) runs without any Stripe config.
+Auth, chat and conversations all work without any Stripe config — only the subscription
+features need it.
 
 ---
 
@@ -108,5 +161,6 @@ webhook flips the account to Pro; cancelling via **Manage subscription** downgra
 
 ## Notes
 
-- Secrets (`.env.local`, user-secrets) are never committed — see `.gitignore`.
+- Secrets (`appsettings.Development.json`, `.env.local`, user-secrets) are never committed
+  — see `.gitignore`. Each developer creates their own.
 - The chat assistant is a placeholder (`StubChatService`) until a real LLM provider is wired in.
