@@ -22,12 +22,7 @@ export default function RegisterForm() {
 
   const onSubmit = async (values: FormValues) => {
     setRootError(null);
-    const formData = new FormData();
-    formData.set("displayName", values.displayName);
-    formData.set("email", values.email);
-    formData.set("password", values.password);
-
-    const result = await registerAction(undefined, formData);
+    const result = await registerAction(values);
 
     if (!result.error && !result.validationErrors) {
       router.push("/");
@@ -62,6 +57,7 @@ export default function RegisterForm() {
           <TextField {...field} label="Display name" error={!!fieldState.error} helperText={fieldState.error?.message} />
         )}
       />
+      
       <Controller
         name="email"
         control={control}
@@ -69,6 +65,7 @@ export default function RegisterForm() {
           <TextField {...field} label="Email" type="email" error={!!fieldState.error} helperText={fieldState.error?.message} />
         )}
       />
+
       <Controller
         name="password"
         control={control}

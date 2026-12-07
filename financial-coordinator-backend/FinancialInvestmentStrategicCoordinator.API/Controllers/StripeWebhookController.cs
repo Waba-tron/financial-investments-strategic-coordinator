@@ -5,11 +5,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace FinancialInvestmentStrategicCoordinator.API.Controllers;
 
-/// <summary>
-/// Receives Stripe webhooks. Unauthenticated by design — Stripe can't send a JWT; the
-/// request is instead authenticated by its signature, verified inside the handler.
-/// </summary>
-/// 
 [ApiController]
 [Route("api/webhooks/stripe")]
 [AllowAnonymous]

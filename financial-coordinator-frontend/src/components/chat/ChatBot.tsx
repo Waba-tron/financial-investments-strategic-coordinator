@@ -22,10 +22,10 @@ interface ChatBotProps {
   loading: boolean;
   error: string | null;
   quotaReached: boolean;
-  onSend: (message: string) => void;
+  handleSendMessage: (message: string) => void;
 }
 
-export default function ChatBot({ messages, sending, loading, error, quotaReached, onSend }: ChatBotProps) {
+export default function ChatBot({ messages, sending, loading, error, quotaReached, handleSendMessage }: ChatBotProps) {
   const [message, setMessage] = useState("");
   const endRef = useRef<HTMLDivElement | null>(null);
 
@@ -36,7 +36,7 @@ export default function ChatBot({ messages, sending, loading, error, quotaReache
   const submit = () => {
     const trimmed = message.trim();
     if (!trimmed || sending) return;
-    onSend(trimmed);
+    handleSendMessage(trimmed);
     setMessage("");
   };
 

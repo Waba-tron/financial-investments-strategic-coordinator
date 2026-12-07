@@ -2,29 +2,48 @@
 
 import { signIn } from "@/auth";
 import { API_URL } from "@/lib/authHeaders";
-import { parseApiError } from "@/lib/apiError";
+import { extractAuthApiError, parseApiError } from "@/lib/apiError";
+import { AuthError } from "next-auth";
 import type { AuthActionResult } from "@/actions/login";
 
-export async function registerAction(
-  _prev: AuthActionResult | undefined,
-  formData: FormData,
-): Promise<AuthActionResult> {
-  const email = String(formData.get("email") ?? "");
-  const password = String(formData.get("password") ?? "");
-  const displayName = String(formData.get("displayName") ?? "");
-
+export async function registerAction(input: {
+  email: string;
+  password: string;
+  displayName: string;
+}): Promise<AuthActionResult> {
   const res = await fetch(`${API_URL}/api/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password, displayName }),
+    body: JSON.stringify({
+      email: input.email,
+      password: input.password,
+      displayName: input.displayName,
+    }),
   });
 
   if (!res.ok) {
     const parsed = parseApiError(await res.json().catch(() => null));
-    return { error: parsed?.message ?? "Registration failed.", validationErrors: parsed?.validationErrors };
+    return {
+      error: parsed?.message ?? "Registration failed.",
+      validationErrors: parsed?.validationErrors,
+    };
   }
 
-  // Auto sign-in after a successful registration.
-  await signIn("credentials", { email, password, redirect: false });
-  return {};
+  try {
+    await signIn("credentials", {
+      email: input.email,
+      password: input.password,
+      redirect: false,
+    });
+    return {};
+  } catch (error) {
+    if (error instanceof AuthError) {
+      const parsed = extractAuthApiError(error);
+      return {
+        error: parsed?.message ?? "Registration succeeded, but sign-in failed.",
+        validationErrors: parsed?.validationErrors,
+      };
+    }
+    throw error;
+  }
 }

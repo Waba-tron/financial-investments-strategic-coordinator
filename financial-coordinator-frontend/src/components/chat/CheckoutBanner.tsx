@@ -3,7 +3,6 @@
 import { Alert, Collapse } from "@mui/material";
 import { useState } from "react";
 
-// Shown after returning from Stripe Checkout (success/cancel url -> /chat?subscribed=...).
 export default function CheckoutBanner({ status }: { status: "success" | "canceled" }) {
   const [open, setOpen] = useState(true);
 

@@ -2,7 +2,7 @@
 
 import { type UsageResponse } from "@/actions/chat";
 import { type ConversationSummary } from "@/actions/conversations";
-import SubscriptionActions from "@/components/chat/ChatSubscriptionBanner";
+import ChatSubscriptionBanner from "@/components/chat/ChatSubscriptionBanner";
 import AddIcon from "@mui/icons-material/Add";
 import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
@@ -40,7 +40,7 @@ export default function ChatSidebar({
 }: ChatSidebarProps) {
   const isPro = usage.plan === "Pro";
   const remaining = usage.callsRemaining ?? 0;
-  const freeLimit = usage.callsUsed + remaining; // backend doesn't send the cap, so derive it
+  const freeLimit = usage.callsUsed + remaining; 
   const usedFraction = freeLimit > 0 ? usage.callsUsed / freeLimit : 0;
 
   return (
@@ -106,7 +106,6 @@ export default function ChatSidebar({
 
       <Divider />
 
-      {/* Usage panel */}
       <Box sx={{ p: 2 }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
           <Typography variant="subtitle2">Usage</Typography>
@@ -134,7 +133,7 @@ export default function ChatSidebar({
           </>
         )}
 
-        <SubscriptionActions plan={usage.plan} />
+        <ChatSubscriptionBanner plan={usage.plan} />
       </Box>
     </Box>
   );

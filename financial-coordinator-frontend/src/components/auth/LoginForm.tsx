@@ -21,11 +21,7 @@ export default function LoginForm() {
 
   const onSubmit = async (values: FormValues) => {
     setRootError(null);
-    const formData = new FormData();
-    formData.set("email", values.email);
-    formData.set("password", values.password);
-
-    const result = await loginAction(undefined, formData);
+    const result = await loginAction(values);
 
     if (!result.error && !result.validationErrors) {
       router.push("/");

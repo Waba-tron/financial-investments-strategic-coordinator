@@ -3,7 +3,7 @@
 import { sendChatMessage, type UsageResponse } from "@/actions/chat";
 import {
   deleteConversation,
-  getConversation,
+  getConversationById,
   type ConversationSummary,
 } from "@/actions/conversations";
 import ChatBot, { type ChatMessage } from "@/components/chat/ChatBot";
@@ -39,7 +39,7 @@ export default function ChatWorkspace({ initialUsage, initialConversations }: Ch
     setError(null);
     setLoading(true);
     try {
-      const detail = await getConversation(id);
+      const detail = await getConversationById(id);
       setMessages(detail.messages.map((m) => ({ role: m.role, content: m.content })));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load this conversation.");
@@ -49,7 +49,7 @@ export default function ChatWorkspace({ initialUsage, initialConversations }: Ch
     }
   };
 
-  const handleSend = async (message: string) => {
+  const handleSendMessage = async (message: string) => {
     setError(null);
     setSending(true);
     setMessages((prev) => [...prev, { role: "user", content: message }]);
@@ -58,16 +58,17 @@ export default function ChatWorkspace({ initialUsage, initialConversations }: Ch
     setSending(false);
 
     if (!response.ok || !response.data) {
+
       if (response.errorCode === "QUOTA_EXCEEDED") {
         setQuotaReached(true);
       }
       setError(response.error ?? "Something went wrong. Please try again.");
-
       setMessages((prev) => prev.slice(0, -1));
       return;
     }
 
     const data = response.data;
+
     setMessages((prev) => [...prev, { role: "assistant", content: data.reply }]);
     setActiveId(data.conversationId);
     setUsage((prev) => ({
@@ -77,7 +78,7 @@ export default function ChatWorkspace({ initialUsage, initialConversations }: Ch
     }));
 
 
-    setConversations((prev) => {
+    setConversations((conversations) => {
 
       const summary: ConversationSummary = {
         id: data.conversationId,
@@ -85,20 +86,24 @@ export default function ChatWorkspace({ initialUsage, initialConversations }: Ch
         updatedDate: new Date().toISOString(),
       };
 
-      return [summary, ...prev.filter((c) => c.id !== data.conversationId)];
+      return [summary, ...conversations.filter((c) => c.id !== data.conversationId)];
+
     });
   };
 
   const handleDelete = async (id: number) => {
+
     const response = await deleteConversation(id);
     if (!response.ok) {
       setError(response.error ?? "Could not delete this conversation.");
       return;
     }
     setConversations((prev) => prev.filter((c) => c.id !== id));
+
     if (id === activeId) {
       startNewChat();
     }
+
   };
 
   return (
@@ -126,7 +131,7 @@ export default function ChatWorkspace({ initialUsage, initialConversations }: Ch
         loading={loading}
         error={error}
         quotaReached={quotaReached}
-        onSend={handleSend}
+        handleSendMessage={handleSendMessage}
       />
     </Box>
   );

@@ -38,3 +38,6 @@ yarn-error.log*
 Thumbs.db
 .idea/
 *.swp
+
+# Local dev settings (contains secrets — never commit)
+appsettings.Development.json

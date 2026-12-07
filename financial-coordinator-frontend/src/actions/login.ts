@@ -9,17 +9,11 @@ export interface AuthActionResult {
   validationErrors?: Record<string, string[]>;
 }
 
-export async function loginAction(
-  _prev: AuthActionResult | undefined,
-  formData: FormData,
-): Promise<AuthActionResult> {
-  const email = String(formData.get("email") ?? "");
-  const password = String(formData.get("password") ?? "");
-
+export async function loginAction(input: { email: string; password: string }): Promise<AuthActionResult> {
   try {
     await signIn("credentials", {
-      email,
-      password,
+      email: input.email,
+      password: input.password,
       redirect: false,
     });
     return {};
