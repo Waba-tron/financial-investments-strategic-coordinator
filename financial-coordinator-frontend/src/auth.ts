@@ -7,6 +7,7 @@ export interface JwtClaims {
   sub?: string;
   email?: string;
   role?: string;
+  exp?: number;
   [key: string]: unknown;
 }
 
@@ -60,6 +61,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.accessToken = user.accessToken;
         token.claims = user.claims;
       }
+
+      // The backend JWT is the real credential and expires in JwtOptions.ExpiryMinutes
+      // (60 by default). The NextAuth session cookie would otherwise outlive it by weeks,
+      // leaving the user "signed in" while every API call 401s. Returning null here clears
+      // the cookie, so middleware.ts redirects to the login page instead.
+      const exp = (token.claims as JwtClaims | undefined)?.exp;
+      if (typeof exp === "number" && Date.now() >= exp * 1000) {
+        return null;
+      }
+
       return token;
     },
     async session({ session, token }) {

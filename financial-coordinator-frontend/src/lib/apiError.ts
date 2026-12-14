@@ -7,6 +7,23 @@ export type ApiError = {
 
 export type AuthApiError = ApiError;
 
+/**
+ * The result of one API call. A discriminated union on `ok`, so `if (!result.ok)`
+ * narrows to the error fields and the success branch has `data` without a null check.
+ *
+ * Expected failures are returned rather than thrown, per the Next.js guidance to
+ * "model expected errors as return values" -- a thrown message is replaced with
+ * generic boilerplate in production builds.
+ */
+export interface ApiFailure {
+  ok: false;
+  error: string;
+  errorCode?: string;
+  validationErrors?: Record<string, string[]>;
+}
+
+export type ApiResult<T> = { ok: true; data: T } | ApiFailure;
+
 export function parseApiError(body: unknown): ApiError | null {
   if (!body || typeof body !== "object") return null;
   const b = body as Record<string, unknown>;
@@ -26,6 +43,26 @@ export function parseApiError(body: unknown): ApiError | null {
         ? (validationErrors as Record<string, string[]>)
         : undefined,
   };
+}
+
+/**
+ * Reads an error body off a non-OK Response.
+ *
+ * Never throws: a 401 from the backend's [Authorize] filter is rejected by the JWT
+ * middleware before GlobalExceptionHandlingMiddleware runs, so the body is empty and
+ * `response.json()` would throw a SyntaxError instead of yielding our message.
+ */
+export async function readApiError(response: Response): Promise<ApiError> {
+  if (response.status === 401) {
+    return {
+      message: "Your session has expired. Please sign in again.",
+      errorCode: "UNAUTHORIZED",
+      statusCode: 401,
+    };
+  }
+
+  const parsed = parseApiError(await response.json().catch(() => null));
+  return parsed ?? { statusCode: response.status };
 }
 
 export function extractAuthApiError(rawErrorObject: unknown): ApiError | null {

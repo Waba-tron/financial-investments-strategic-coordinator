@@ -1,7 +1,7 @@
 "use server";
 
-import { API_URL, authHeaders } from "@/lib/authHeaders";
-import { parseApiError } from "@/lib/apiError";
+import { apiDelete, apiGet } from "@/lib/apiClient";
+import type { ApiResult } from "@/lib/apiError";
 
 export interface ConversationSummary {
   id: number;
@@ -24,47 +24,14 @@ export interface ConversationDetail {
   messages: MessageDto[];
 }
 
-export async function getConversations(): Promise<ConversationSummary[]> {
-  const response = await fetch(`${API_URL}/api/conversations`, {
-    headers: await authHeaders(),
-  });
-
-  if (!response.ok) {
-    const parsed = parseApiError(await response.json().catch(() => null));
-    throw new Error(parsed?.message ?? "Could not load conversations.");
-  }
-
-  return (await response.json()) as ConversationSummary[];
+export async function getConversations(): Promise<ApiResult<ConversationSummary[]>> {
+  return apiGet<ConversationSummary[]>("/api/conversations", "Could not load your conversations.");
 }
 
-export async function getConversationById(id: number): Promise<ConversationDetail> {
-  const response = await fetch(`${API_URL}/api/conversations/${id}`, {
-    headers: await authHeaders(),
-  });
-
-  if (!response.ok) {
-    const parsed = parseApiError(await response.json());
-    throw new Error(parsed?.message ?? "Could not load this conversation.");
-  }
-
-  return (await response.json()) as ConversationDetail;
+export async function getConversationById(id: number): Promise<ApiResult<ConversationDetail>> {
+  return apiGet<ConversationDetail>(`/api/conversations/${id}`, "Could not load this conversation.");
 }
 
-export interface DeleteResult {
-  ok: boolean;
-  error?: string;
-}
-
-export async function deleteConversation(id: number): Promise<DeleteResult> {
-  const response = await fetch(`${API_URL}/api/conversations/${id}`, {
-    method: "DELETE",
-    headers: await authHeaders(),
-  });
-
-  if (!response.ok) {
-    const parsed = parseApiError(await response.json());
-    return { ok: false, error: parsed?.message ?? "Could not delete this conversation." };
-  }
-
-  return { ok: true };
+export async function deleteConversation(id: number): Promise<ApiResult<void>> {
+  return apiDelete(`/api/conversations/${id}`, "Could not delete this conversation.");
 }

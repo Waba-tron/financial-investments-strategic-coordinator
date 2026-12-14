@@ -39,10 +39,17 @@ export default function ChatWorkspace({ initialUsage, initialConversations }: Ch
     setError(null);
     setLoading(true);
     try {
-      const detail = await getConversationById(id);
-      setMessages(detail.messages.map((m) => ({ role: m.role, content: m.content })));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not load this conversation.");
+      const result = await getConversationById(id);
+
+      if (!result.ok) {
+        setError(result.error);
+        setMessages([]);
+        return;
+      }
+
+      setMessages(result.data.messages.map((m) => ({ role: m.role, content: m.content })));
+    } catch {
+      setError("Could not reach the server. Please try again.");
       setMessages([]);
     } finally {
       setLoading(false);
@@ -54,20 +61,20 @@ export default function ChatWorkspace({ initialUsage, initialConversations }: Ch
     setSending(true);
     setMessages((prev) => [...prev, { role: "user", content: message }]);
 
-    const response = await sendChatMessage(message, activeId ?? undefined);
+    const result = await sendChatMessage(message, activeId ?? undefined);
     setSending(false);
 
-    if (!response.ok || !response.data) {
+    if (!result.ok) {
+      setMessages((prev) => prev.slice(0, -1));
 
-      if (response.errorCode === "QUOTA_EXCEEDED") {
+      if (result.errorCode === "QUOTA_EXCEEDED") {
         setQuotaReached(true);
       }
-      setError(response.error ?? "Something went wrong. Please try again.");
-      setMessages((prev) => prev.slice(0, -1));
+      setError(result.error);
       return;
     }
 
-    const data = response.data;
+    const data = result.data;
 
     setMessages((prev) => [...prev, { role: "assistant", content: data.reply }]);
     setActiveId(data.conversationId);
@@ -93,9 +100,9 @@ export default function ChatWorkspace({ initialUsage, initialConversations }: Ch
 
   const handleDelete = async (id: number) => {
 
-    const response = await deleteConversation(id);
-    if (!response.ok) {
-      setError(response.error ?? "Could not delete this conversation.");
+    const result = await deleteConversation(id);
+    if (!result.ok) {
+      setError(result.error);
       return;
     }
     setConversations((prev) => prev.filter((c) => c.id !== id));

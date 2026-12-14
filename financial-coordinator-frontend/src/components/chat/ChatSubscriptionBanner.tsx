@@ -18,13 +18,13 @@ export default function ChatSubscriptionBanner({ plan }: { plan: string }) {
 
     const result = await stripeAction();
 
-    if (!result.ok || !result.url) {
-      setError(result.error ?? "Something went wrong.");
+    if (!result.ok) {
+      setError(result.error);
       setLoading(false);
       return;
     }
-    
-    window.location.href = result.url;
+
+    window.location.href = result.data.url;
   };
 
   return (

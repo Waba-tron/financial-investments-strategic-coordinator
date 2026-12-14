@@ -1,8 +1,5 @@
 "use client";
 
-// App-wide error boundary. Catches errors thrown while rendering any route segment
-// that doesn't have its own error.tsx — including data-fetch throws in server pages
-// like the chat page's getUsage()/getConversations().
 import { Alert, AlertTitle, Box, Button, Stack, Typography } from "@mui/material";
 import Link from "next/link";
 
@@ -22,7 +19,12 @@ export default function Error({
 
       <Alert severity="error" sx={{ mb: 3 }}>
         <AlertTitle>Error</AlertTitle>
-        {error.message || "An unexpected error occurred."}
+        An unexpected error occurred. Please try again.
+        {process.env.NODE_ENV === "development" && error.message && (
+          <Typography variant="caption" component="div" sx={{ mt: 1, fontFamily: "monospace" }}>
+            {error.message}
+          </Typography>
+        )}
         {error.digest && (
           <Typography variant="caption" component="div" sx={{ mt: 1, opacity: 0.7 }}>
             Reference: {error.digest}
