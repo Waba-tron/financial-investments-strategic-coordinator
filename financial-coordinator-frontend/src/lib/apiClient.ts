@@ -1,14 +1,14 @@
-import { readApiError, type ApiFailure, type ApiResult } from "@/lib/apiError";
+import { parseApiError, type ApiFailure, type ApiResult } from "@/lib/apiError";
 import { API_URL, authHeaders } from "@/lib/authHeaders";
 
 async function toFailure(response: Response, fallbackError: string): Promise<ApiFailure> {
-  const parsed = await readApiError(response);
+  const parsed = parseApiError(await response.json());
 
   return {
     ok: false,
-    error: parsed.message ?? fallbackError,
-    errorCode: parsed.errorCode,
-    validationErrors: parsed.validationErrors,
+    error: parsed?.message ?? fallbackError,
+    errorCode: parsed?.errorCode,
+    validationErrors: parsed?.validationErrors,
   };
 }
 
